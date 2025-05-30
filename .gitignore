@@ -1,0 +1,7 @@
+.pio/
+.vscode/
+*.elf
+*.bin
+*.hex
+*.pyc
+.DS_Store
