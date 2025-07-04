@@ -1,3 +1,6 @@
+/*Pump Controller Script for Central Dosing Sys.
+Bot Controllers get the same script (MCU0, MCU1). The "update_peristaltic_MCU.sh" Script lets you select the controller to update & than pulls the most current version from gitlab*/
+
 #include <Arduino.h>
 #include <AccelStepper.h>
 #include <TMCStepper.h>   // Updated to use the new library
@@ -110,7 +113,7 @@ void test_pumps() {
 
 // ---- Setup ----
 void setup() {
-  Serial.begin(115200);
+  Serial.begin(9600);
   while (!Serial);
 
   // SPI setup
