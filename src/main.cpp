@@ -37,22 +37,27 @@
 #define DEFAULT_SPEED 120      // RPM
 #define DEFAULT_ACCEL 1000     // Steps/sec^2
 
+#define amount_of_pumps 4
 // Stepper and driver objects (updated for TMCStepper)
 TMC2130Stepper driverX = TMC2130Stepper(X_CS_PIN, 0.11f); // 0.11 Ohm sense resistor
 TMC2130Stepper driverY = TMC2130Stepper(Y_CS_PIN, 0.11f);
 TMC2130Stepper driverZ = TMC2130Stepper(Z_CS_PIN, 0.11f);
 TMC2130Stepper driverE0 = TMC2130Stepper(E0_CS_PIN, 0.11f);
-TMC2130Stepper driverE1 = TMC2130Stepper(E1_CS_PIN, 0.11f);
+//TMC2130Stepper driverE1 = TMC2130Stepper(E1_CS_PIN, 0.11f);
 
 AccelStepper stepperX(AccelStepper::DRIVER, X_STEP_PIN, X_DIR_PIN);
 AccelStepper stepperY(AccelStepper::DRIVER, Y_STEP_PIN, Y_DIR_PIN);
 AccelStepper stepperZ(AccelStepper::DRIVER, Z_STEP_PIN, Z_DIR_PIN);
 AccelStepper stepperE0(AccelStepper::DRIVER, E0_STEP_PIN, E0_DIR_PIN);
-AccelStepper stepperE1(AccelStepper::DRIVER, E1_STEP_PIN, E1_DIR_PIN);
+//AccelStepper stepperE1(AccelStepper::DRIVER, E1_STEP_PIN, E1_DIR_PIN);
 
-AccelStepper* pumps[5] = { &stepperX, &stepperY, &stepperZ, &stepperE0, &stepperE1 };
-TMC2130Stepper* drivers[5] = { &driverX, &driverY, &driverZ, &driverE0, &driverE1 };
-const uint8_t en_pins[5] = { X_EN_PIN, Y_EN_PIN, Z_EN_PIN, E0_EN_PIN, E1_EN_PIN };
+//AccelStepper* pumps[5] = { &stepperX, &stepperY, &stepperZ, &stepperE0, &stepperE1 };
+//TMC2130Stepper* drivers[5] = { &driverX, &driverY, &driverZ, &driverE0, &driverE1 };
+//const uint8_t en_pins[5] = { X_EN_PIN, Y_EN_PIN, Z_EN_PIN, E0_EN_PIN, E1_EN_PIN };
+AccelStepper* pumps[4] = { &stepperX, &stepperY, &stepperZ, &stepperE0 };
+TMC2130Stepper* drivers[4] = { &driverX, &driverY, &driverZ, &driverE0 };
+const uint8_t en_pins[4] = { X_EN_PIN, Y_EN_PIN, Z_EN_PIN, E0_EN_PIN };
+
 
 // ---- Helper Functions ----
 long volumetosteps(float ml) {
@@ -64,6 +69,9 @@ float speed_to_steps_per_sec(float rpm) {
 }
 
 // Add at the top (global variables)
+//float pumptargets[5] = {0, 0, 0, 0, 0};
+//float pumpedvolumes[5] = {0, 0, 0, 0, 0};
+//bool pumpbusy[5] = {false, false, false, false, false};
 float pumptargets[5] = {0, 0, 0, 0, 0};
 float pumpedvolumes[5] = {0, 0, 0, 0, 0};
 bool pumpbusy[5] = {false, false, false, false, false};
@@ -84,7 +92,7 @@ void pump_ml(int pumpIndex, float ml) {
 
 void test_pumps() {
   Serial.println("Testing all pumps for 100ml...");
-  for (int i = 0; i < 5; i++) {
+  for (int i = 0; i < amount_of_pumps; i++) {
     pump_ml(i, 100); // Use pump_ml for test
     // Wait until the move is complete
     while (pumps[i]->distanceToGo() != 0) {
@@ -109,7 +117,7 @@ void setup() {
   SPI.begin();
 
   // Stepper and driver setup
-  for (int i = 0; i < 5; i++) {
+  for (int i = 0; i < amount_of_pumps; i++) {
     // Enable pins
     pinMode(en_pins[i], OUTPUT);
     digitalWrite(en_pins[i], LOW); // Enable driver
@@ -131,7 +139,7 @@ void setup() {
   Serial.println("Dosing system ready. Send commands like: pump1:100");
 
   // Print DRV_STATUS for each driver
-  for (int i = 0; i < 5; i++) {
+  for (int i = 0; i < amount_of_pumps; i++) {
     uint32_t drv_status = drivers[i]->DRV_STATUS();
     Serial.print("pump");
     Serial.print(i + 1);
@@ -154,7 +162,7 @@ PumpCommand parseCommand(const String& cmd) {
     if (sep > 4 && sep < cmd.length() - 1) {
       int pumpNum = cmd.substring(4, sep).toInt();
       float ml = cmd.substring(sep + 1).toFloat();
-      if (pumpNum >= 1 && pumpNum <= 5 && ml > 0) {
+      if (pumpNum >= 1 && pumpNum <= amount_of_pumps && ml > 0) {
         result.pumpIndex = pumpNum - 1;
         result.ml = ml;
         result.valid = true;
@@ -197,7 +205,7 @@ void loop() {
   }
 
   // Run steppers and send feedback when done (parallel possible)
-  for (int i = 0; i < 5; i++) {
+  for (int i = 0; i < amount_of_pumps; i++) {
     if (pumps[i]->distanceToGo() != 0) {
       pumps[i]->run();
       if (millis() - lastPrint[i] >= 1000) {
