@@ -1,20 +1,39 @@
-# Central Dosing System - Peristaltic
+# Include Directory
 
-Arduino Mega + RAMPS 1.6 + TMC2130 peristaltic pump controller.
+This directory is intended for **project-specific header files** (`.h`) that are shared across the firmware.
 
-## Features
-- Controls up to 5 stepper-driven peristaltic pumps
-- Serial interface (e.g. `pump1:100` to dose 100ml)
-- Feedback via Serial
+## Structure
 
-## Hardware
-- Arduino Mega 2560
-- RAMPS 1.6
-- TMC2130 stepper drivers
+Currently, this project does not use custom headers in the include directory. All code is centralized in `src/main.cpp`.
 
-## Build
-Uses PlatformIO.  
-Install PlatformIO, then build/upload as usual.
+## When to Use This Directory
 
-## Usage
-Send commands via Serial, e.g.:
+Add a header file here if you:
+- Refactor `main.cpp` into multiple source files
+- Define a custom library or utility module (e.g., `pump_controller.h`, `serial_protocol.h`)
+- Create shared data structures or constants that multiple files need
+
+## Example
+
+If you split the pump logic into a separate module:
+
+```
+include/
+├── pump_controller.h    <- New header with function declarations
+└── README               <- This file
+```
+
+Then in `src/pump_controller.cpp`:
+```cpp
+#include "pump_controller.h"
+// Implementation
+```
+
+And in `src/main.cpp`:
+```cpp
+#include "pump_controller.h"
+// Use pump functions
+```
+
+For more information on PlatformIO project structure, see:
+https://docs.platformio.org/page/projectconf.html
