@@ -37,11 +37,11 @@ later on the Python/host side, not in this firmware.*/
 #define E1_CS_PIN 53
 
 // ---- Pump Settings ----
-#define MICROSTEPS 16
+#define MICROSTEPS 8
 #define CURRENT_MA 600
 #define STEPS_PER_REV 200
 #define DEFAULT_SPEED 120      // RPM
-#define DEFAULT_ACCEL 1000     // Steps/sec^2
+#define DEFAULT_ACCEL 2000     // Steps/sec^2
 
 constexpr uint8_t AMOUNT_OF_PUMPS = 4;
 
@@ -59,10 +59,10 @@ constexpr uint8_t DRIVER_DISABLE_LEVEL = HIGH;
 // per-pump array so each pump can get its own calibration later without
 // another refactor.
 constexpr float ML_PER_STEP[AMOUNT_OF_PUMPS] = {
-    0.000095548,
-    0.000095548,
-    0.000095548,
-    0.000095548,
+    0.000191096,
+    0.000191096,
+    0.000191096,
+    0.000191096,
 };
 
 // Stepper and driver objects (updated for TMCStepper)
