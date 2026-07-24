@@ -55,14 +55,14 @@ constexpr unsigned long MAX_RUNTIME_MS = 30000UL;
 constexpr uint8_t DRIVER_ENABLE_LEVEL = LOW;
 constexpr uint8_t DRIVER_DISABLE_LEVEL = HIGH;
 
-// Same physical calibration value for all 4 pumps today; kept as a
-// per-pump array so each pump can get its own calibration later without
-// another refactor.
+// Per-pump calibration for this MCU's partial verification run.
+// P2 still uses the prior uncalibrated base value; its measurement series
+// has not been finally evaluated yet.
 constexpr float ML_PER_STEP[AMOUNT_OF_PUMPS] = {
-    0.000191096,
-    0.000191096,
-    0.000191096,
-    0.000191096,
+    0.000192624768,  // P1 (nutrient_a_1)
+    0.000191096,     // P2 (nutrient_b_1) - uncalibrated base value, unchanged
+    0.000175235032,  // P3 (nutrient_a_2)
+    0.000197402168,  // P4 (nutrient_b_2)
 };
 
 // Stepper and driver objects (updated for TMCStepper)
